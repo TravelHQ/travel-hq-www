@@ -48,7 +48,7 @@
       </nav>
 
       <div class="nav-cta">
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <button type="button" class="theme-toggle nav-desktop-only" id="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
           <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
@@ -57,11 +57,59 @@
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
           </svg>
         </button>
-        <a class="btn btn-ghost btn-sm" href="./demo.html">Interactive Demo</a>
+        <a class="btn btn-ghost btn-sm nav-desktop-only" href="./demo.html">Interactive Demo</a>
         <a class="btn btn-primary btn-sm" href="https://app.thetravelhq.app">Sign in</a>
+        <button
+          type="button"
+          class="mobile-menu-toggle"
+          id="mobile-menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Open navigation menu"
+        >
+          <svg class="icon-menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+          <svg class="icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
     </div>
   </header>
+
+  <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" hidden></div>
+  <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Mobile Navigation" hidden>
+    <ul class="mobile-nav-list">
+      <li><a class="mobile-nav-link" href="./#sharing">Households</a></li>
+      <li><a class="mobile-nav-link" href="./#decisions">Decisions</a></li>
+      <li><a class="mobile-nav-link" href="./#radar">Linter &amp; Bookings</a></li>
+      <li><a class="mobile-nav-link" href="./#cards">Cards &amp; Modes</a></li>
+      <li><a class="mobile-nav-link" href="./#security">Security</a></li>
+      <li>
+        <a class="mobile-nav-link mobile-nav-link--highlight" href="./pricing.html" aria-current="page">
+          <span>Pricing</span>
+          <span class="mobile-nav-badge">Plans</span>
+        </a>
+      </li>
+    </ul>
+    <div class="mobile-nav-divider" role="separator"></div>
+    <div class="mobile-nav-footer">
+      <a class="btn btn-ghost btn-sm" href="./demo.html">Interactive Demo</a>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      </button>
+    </div>
+  </nav>
 
   <!-- ── Pricing Hero ───────────────────────────────────────────────────── -->
   <section class="hero pricing-hero led-textured" id="top">
@@ -314,7 +362,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <strong>thetravelhq.app</strong> · Built on Cloudflare Workers, D1, R2 &amp; React.
+        <strong>thetravelhq.app</strong> · Built on Cloudflare &amp; React.
       </div>
       <div class="footer-links">
         <a href="./">Overview</a>
@@ -328,25 +376,58 @@
   </footer>
 
   <script>
-    const toggleBtn = document.getElementById("theme-toggle");
+    const mobileMenuBtn = document.getElementById("mobile-menu-toggle");
+    const mobileDrawer = document.getElementById("mobile-nav-drawer");
+    const mobileBackdrop = document.getElementById("mobile-nav-backdrop");
+
+    function setMobileMenuOpen(open, restoreFocus) {
+      if (!mobileMenuBtn || !mobileDrawer || !mobileBackdrop) return;
+      mobileMenuBtn.setAttribute("aria-expanded", String(open));
+      mobileMenuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+      mobileDrawer.hidden = !open;
+      mobileBackdrop.hidden = !open;
+      if (!open && restoreFocus) mobileMenuBtn.focus();
+    }
+
+    mobileMenuBtn?.addEventListener("click", () => {
+      const isOpen = mobileMenuBtn.getAttribute("aria-expanded") === "true";
+      setMobileMenuOpen(!isOpen, false);
+    });
+    mobileBackdrop?.addEventListener("click", () => setMobileMenuOpen(false, false));
+    mobileDrawer?.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setMobileMenuOpen(false, false));
+    });
+    window.matchMedia("(min-width: 641px)").addEventListener("change", (e) => {
+      if (e.matches) setMobileMenuOpen(false, false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && mobileDrawer && !mobileDrawer.hidden) {
+        setMobileMenuOpen(false, true);
+      }
+    });
+
+    const toggleBtns = document.querySelectorAll("[data-theme-toggle]");
     function syncToggleLabel(mode) {
-      if (!toggleBtn) return;
       const next = mode === "dark" ? "light" : "dark";
       const label = "Switch to " + next + " mode";
-      toggleBtn.setAttribute("aria-label", label);
-      toggleBtn.setAttribute("title", label);
+      toggleBtns.forEach((btn) => {
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("title", label);
+      });
     }
     syncToggleLabel(document.documentElement.dataset.theme || "light");
 
-    toggleBtn?.addEventListener("click", () => {
-      const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-      const next = current === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = next;
-      document.documentElement.style.colorScheme = next;
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.content = next === "dark" ? "#08130e" : "#edf4f5";
-      try { localStorage.setItem("travelhq.www.theme", next); } catch (e) {}
-      syncToggleLabel(next);
+    toggleBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        const next = current === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        document.documentElement.style.colorScheme = next;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = next === "dark" ? "#08130e" : "#edf4f5";
+        try { localStorage.setItem("travelhq.www.theme", next); } catch (e) {}
+        syncToggleLabel(next);
+      });
     });
   </script>
 </body>
