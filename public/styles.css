@@ -743,9 +743,21 @@ h2 {
   font-size: 13.5px;
   color: var(--ink-muted);
 }
+.pricing-cta-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .pricing-cta {
   width: 100%;
   justify-content: center;
+}
+.pricing-cta-caption {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--ink-muted);
 }
 .pricing-includes-note {
   margin: 0;
