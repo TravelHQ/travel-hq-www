@@ -11,13 +11,16 @@ Static marketing site and interactive product showcase for **[Travel HQ](https:/
 - `public/assets/` — Live animated GIF walkthroughs captured from the running Travel HQ app
 - `wrangler.toml` — Cloudflare Workers Static Assets configuration (`travel-hq-www`)
 
-## Local Preview & Deploy
+## Local Preview, Validation & Deploy
 
 ```bash
-npm ci                 # install locked wrangler dependency
+npm ci                 # install locked dependencies
+npm run check          # run HTML, CSS, local link, and Wrangler dry-run checks
 npm run dev            # preview locally on http://localhost:8787
 npm run deploy         # deploy to Cloudflare Workers Static Assets
 ```
+
+See [`AGENTS.md`](./AGENTS.md) for individual validation scripts, CI guardrails, and `main` branch ruleset setup.
 
 ## Custom Domain (`thetravelhq.app`)
 
