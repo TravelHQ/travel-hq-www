@@ -611,6 +611,7 @@
 </head>
 <body>
   <div id="root"></div>
+  <div id="toast-region" aria-live="polite" aria-atomic="true"></div>
 
   <script>
     /* ══════════════════════════════════════════════════════════════════════
@@ -618,32 +619,75 @@
        Zero external dependencies — state lives in memory so every click works.
        ══════════════════════════════════════════════════════════════════════ */
 
+    const TODAY = (() => {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    })();
+    function addDays(base, days) {
+      return new Date(base.getFullYear(), base.getMonth(), base.getDate() + days);
+    }
+    function formatIsoDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+    function formatShortDate(d) {
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+    function formatDateRange(start, end, includeYear = false) {
+      const sameMonth = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear();
+      const range = sameMonth
+        ? `${formatShortDate(start)}–${end.getDate()}`
+        : `${formatShortDate(start)}–${formatShortDate(end)}`;
+      return includeYear ? `${range}, ${start.getFullYear()}` : range;
+    }
+    function daysUntilIso(isoStr) {
+      if (!isoStr) return 0;
+      const parts = String(isoStr).split("-").map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return 0;
+      const target = new Date(parts[0], parts[1] - 1, parts[2]);
+      return Math.max(0, Math.round((target - TODAY) / 86400000));
+    }
+
+    const MAUI_START = addDays(TODAY, 45);
+    const MAUI_END = addDays(TODAY, 51);
+    const MAUI_DAY3 = addDays(MAUI_START, 2);
+    const MAUI_DAY4 = addDays(MAUI_START, 3);
+    const MAUI_YEAR = MAUI_START.getFullYear();
+    const MAUI_RANGE_SHORT = formatDateRange(MAUI_START, MAUI_END, false);
+    const MAUI_RANGE_FULL = formatDateRange(MAUI_START, MAUI_END, true);
+    const TOKYO_START = addDays(TODAY, 110);
+    const TOKYO_END = addDays(TODAY, 118);
+    const BANFF_START = addDays(TODAY, 75);
+    const BANFF_END = addDays(TODAY, 79);
+
     const HOUSEHOLDS = {
       hh_miller: {
         id: "hh_miller",
         name: "Miller Family",
-        dekId: "dek_miller_v2",
-        r2Prefix: "tenants/hh_miller/",
+        vaultLabel: "Private household vault",
+        storageLabel: "Isolated household storage",
         forwardAddress: "brisk-otter-k7m4@thetravelhq.app",
         aiUsed: 14,
         aiLimit: 50,
         byoAnthropic: false,
         members: [
-          { userId: "u_jordan", name: "Jordan Miller", email: "jordan@example.com", role: "owner", authSubject: "google|10849201" },
-          { userId: "u_sam", name: "Sam Miller", email: "sam@example.com", role: "adult", authSubject: "google|10849255" },
-          { userId: "u_ruth", name: "Grandma Ruth", email: "ruth.miller@example.com", role: "viewer", authSubject: "google|10849302" },
+          { userId: "u_jordan", name: "Jordan Miller", email: "jordan@example.com", role: "owner", signInMethod: "Google (verified)" },
+          { userId: "u_sam", name: "Sam Miller", email: "sam@example.com", role: "adult", signInMethod: "Google (verified)" },
+          { userId: "u_ruth", name: "Grandma Ruth", email: "ruth.miller@example.com", role: "viewer", signInMethod: "Google (verified)" },
         ],
         invites: [
           { id: "inv_1", email: "sister.jules@example.com", role: "adult", kind: "join_household", expiresIn: "6 days", token: "inv_jules_8a9f" },
         ],
         auditLog: [
-          { at: "2026-11-30 20:41", actor: "Jordan Miller", event: "key_rotated", detail: "Wrapped household DEK under KEK server-v2" },
-          { at: "2026-11-29 18:12", actor: "Sam Miller", event: "document_reveal", detail: "Revealed passport number for Jordan Miller" },
-          { at: "2026-11-27 09:05", actor: "Jordan Miller", event: "member_invited", detail: "Invited sister.jules@example.com as adult" },
+          { at: `${formatIsoDate(addDays(TODAY, -1))} 20:41`, actor: "Jordan Miller", event: "key_rotated", detail: "Rotated private household encryption key" },
+          { at: `${formatIsoDate(addDays(TODAY, -2))} 18:12`, actor: "Sam Miller", event: "document_reveal", detail: "Revealed passport number for Jordan Miller" },
+          { at: `${formatIsoDate(addDays(TODAY, -4))} 09:05`, actor: "Jordan Miller", event: "member_invited", detail: "Invited sister.jules@example.com as adult" },
         ],
         icsFeeds: [
-          { id: "ics_1", scope: "Whole household (Miller Family)", includeConfirmations: false, url: "https://app.thetravelhq.app/api/calendar/tok_mlr_91x8a.ics", createdAt: "2026-11-15" },
-          { id: "ics_2", scope: "Grandma Ruth only", includeConfirmations: false, url: "https://app.thetravelhq.app/api/calendar/tok_pat_44k2m.ics", createdAt: "2026-11-20" },
+          { id: "ics_1", scope: "Whole household (Miller Family)", includeConfirmations: false, url: "https://app.thetravelhq.app/api/calendar/tok_mlr_91x8a.ics", createdAt: formatIsoDate(addDays(TODAY, -14)) },
+          { id: "ics_2", scope: "Grandma Ruth only", includeConfirmations: false, url: "https://app.thetravelhq.app/api/calendar/tok_pat_44k2m.ics", createdAt: formatIsoDate(addDays(TODAY, -9)) },
         ],
         cards: [
           {
@@ -684,22 +728,22 @@
       hh_chen: {
         id: "hh_chen",
         name: "Chen Family",
-        dekId: "dek_chen_v2",
-        r2Prefix: "tenants/hh_chen/",
+        vaultLabel: "Private household vault",
+        storageLabel: "Isolated household storage",
         forwardAddress: "calm-cedar-4c8e@thetravelhq.app",
         aiUsed: 6,
         aiLimit: 50,
         byoAnthropic: true,
         members: [
-          { userId: "u_priya", name: "Priya Chen", email: "priya.chen@example.com", role: "owner", authSubject: "google|20991104" },
-          { userId: "u_dan", name: "Dan Chen", email: "dan.chen@example.com", role: "adult", authSubject: "google|20991188" },
+          { userId: "u_priya", name: "Priya Chen", email: "priya.chen@example.com", role: "owner", signInMethod: "Google (verified)" },
+          { userId: "u_dan", name: "Dan Chen", email: "dan.chen@example.com", role: "adult", signInMethod: "Google (verified)" },
         ],
         invites: [],
         auditLog: [
-          { at: "2026-11-28 14:22", actor: "Priya Chen", event: "trip_joined", detail: "Accepted household invite to Maui Family Reunion 2027" },
+          { at: `${formatIsoDate(addDays(TODAY, -3))} 14:22`, actor: "Priya Chen", event: "trip_joined", detail: `Accepted household invite to Maui Family Reunion ${MAUI_YEAR}` },
         ],
         icsFeeds: [
-          { id: "ics_c1", scope: "Whole household (Chen Family)", includeConfirmations: false, url: "https://app.thetravelhq.app/api/calendar/tok_chn_77b1z.ics", createdAt: "2026-11-28" },
+          { id: "ics_c1", scope: "Whole household (Chen Family)", includeConfirmations: false, url: "https://app.thetravelhq.app/api/calendar/tok_chn_77b1z.ics", createdAt: formatIsoDate(addDays(TODAY, -3)) },
         ],
         cards: [
           {
@@ -723,15 +767,15 @@
       hh_ski: {
         id: "hh_ski",
         name: "Extended Ski Crew",
-        dekId: "dek_ski_v2",
-        r2Prefix: "tenants/hh_ski/",
+        vaultLabel: "Private household vault",
+        storageLabel: "Isolated household storage",
         forwardAddress: "pine-ridge-7d1b@thetravelhq.app",
         aiUsed: 2,
         aiLimit: 50,
         byoAnthropic: false,
         members: [
-          { userId: "u_jordan", name: "Jordan Miller", email: "jordan@example.com", role: "owner", authSubject: "google|10849201" },
-          { userId: "u_priya", name: "Priya Chen", email: "priya.chen@example.com", role: "adult", authSubject: "google|20991104" },
+          { userId: "u_jordan", name: "Jordan Miller", email: "jordan@example.com", role: "owner", signInMethod: "Google (verified)" },
+          { userId: "u_priya", name: "Priya Chen", email: "priya.chen@example.com", role: "adult", signInMethod: "Google (verified)" },
         ],
         invites: [],
         auditLog: [],
@@ -763,6 +807,7 @@
       tripTab: "overview",    // 'overview' | 'decisions' | 'costs' | 'packet'
       accountMenuOpen: false,
       modal: null,            // 'collaborators' | 'addBooking' | 'authDemo' | 'icsPreview' | null
+      modalTriggerSelector: null,
       icsPreviewFeedId: null,
       revealedIds: new Set(),
       dismissedWarnings: new Set(),
@@ -785,10 +830,10 @@
         {
           id: "trip_maui",
           ownerHouseholdId: "hh_miller",
-          title: "Maui Family Reunion 2027",
+          title: `Maui Family Reunion ${MAUI_YEAR}`,
           destination: "Maui, HI (OGG)",
-          startsOn: "2027-07-12",
-          endsOn: "2027-07-18",
+          startsOn: formatIsoDate(MAUI_START),
+          endsOn: formatIsoDate(MAUI_END),
           status: "planning",
           collaboratorHouseholds: [
             { householdId: "hh_chen", role: "contributor" },
@@ -809,8 +854,8 @@
           ownerHouseholdId: "hh_miller",
           title: "Tokyo Anniversary",
           destination: "Tokyo, Japan (HND)",
-          startsOn: "2027-10-08",
-          endsOn: "2027-10-16",
+          startsOn: formatIsoDate(TOKYO_START),
+          endsOn: formatIsoDate(TOKYO_END),
           status: "planning",
           collaboratorHouseholds: [],
           collaboratorUsers: [],
@@ -824,8 +869,8 @@
           ownerHouseholdId: "hh_chen",
           title: "Banff Summer Weekend",
           destination: "Banff, AB (YYC)",
-          startsOn: "2027-08-20",
-          endsOn: "2027-08-24",
+          startsOn: formatIsoDate(BANFF_START),
+          endsOn: formatIsoDate(BANFF_END),
           status: "planning",
           collaboratorHouseholds: [],
           collaboratorUsers: [],
@@ -848,7 +893,7 @@
           kind: "flight",
           status: "booked",
           title: "Delta DL 412 · DEN → OGG",
-          subtitle: "Jul 12 · Dep 9:15 AM MDT → Arr 2:40 PM HST",
+          subtitle: `${formatShortDate(MAUI_START)} · Dep 9:15 AM MDT → Arr 2:40 PM HST`,
           location: "Kahului Airport (OGG)",
           confirmation: "HX8K2P",
           costCents: 184000,
@@ -871,7 +916,7 @@
           kind: "car",
           status: "booked",
           title: "Hertz 7-Passenger SUV · OGG",
-          subtitle: "Jul 12 · Pickup 12:30 PM HST → Jul 18 · Dropoff 4:00 PM HST",
+          subtitle: `${formatShortDate(MAUI_START)} · Pickup 12:30 PM HST → ${formatShortDate(MAUI_END)} · Dropoff 4:00 PM HST`,
           location: "OGG Consolidated Rental Car Facility",
           confirmation: "HZ992104",
           costCents: 68500,
@@ -879,7 +924,7 @@
           pointsProgram: null,
           paidWithCardId: "card_csr",
           refundability: "refundable",
-          cancelBy: "2026-12-02",
+          cancelBy: formatIsoDate(addDays(TODAY, 2)),
           cancelDaysLeft: 2,
           cancellationTerms: "Pay later rate — free cancellation until 48h prior; re-check prices!",
           travelerIds: ["tr_jordan", "tr_sam", "tr_ruth", "tr_priya", "tr_dan"],
@@ -895,7 +940,7 @@
           kind: "activity",
           status: "booked",
           title: "Surprise Anniversary Dinner @ Mama's Fish House",
-          subtitle: "Jul 15 · 6:30 PM HST · Table for 2",
+          subtitle: `${formatShortDate(MAUI_DAY4)} · 6:30 PM HST · Table for 2`,
           location: "799 Poho Pl, Paia, HI 96779",
           confirmation: "MFH7741",
           costCents: 38000,
@@ -903,7 +948,7 @@
           pointsProgram: null,
           paidWithCardId: "card_amex",
           refundability: "refundable",
-          cancelBy: "2026-12-06",
+          cancelBy: formatIsoDate(addDays(TODAY, 6)),
           cancelDaysLeft: 6,
           cancellationTerms: "Free cancellation up to 72h prior; $50/person fee after",
           travelerIds: ["tr_jordan", "tr_sam"],
@@ -919,7 +964,7 @@
           kind: "flight",
           status: "booked",
           title: "Delta DL 419 · OGG → DEN",
-          subtitle: "Jul 18 · Dep 5:55 PM HST → Arr 6:10 AM+1 MDT",
+          subtitle: `${formatShortDate(MAUI_END)} · Dep 5:55 PM HST → Arr 6:10 AM+1 MDT`,
           location: "Kahului Airport (OGG)",
           confirmation: "HX8K2P",
           costCents: 122000,
@@ -942,7 +987,7 @@
           kind: "flight",
           status: "booked",
           title: "United UA 771 · SFO → OGG",
-          subtitle: "Jul 12 · Dep 11:05 AM PDT → Arr 1:45 PM HST",
+          subtitle: `${formatShortDate(MAUI_START)} · Dep 11:05 AM PDT → Arr 1:45 PM HST`,
           location: "Kahului Airport (OGG)",
           confirmation: "UN4M8Q",
           costCents: 118000,
@@ -965,7 +1010,7 @@
           kind: "activity",
           status: "booked",
           title: "Private Couples Snorkel Charter",
-          subtitle: "Jul 14 · 8:00 AM HST · Maalaea Harbor",
+          subtitle: `${formatShortDate(MAUI_DAY3)} · 8:00 AM HST · Maalaea Harbor`,
           location: "Maalaea Harbor Slip 42",
           confirmation: "SNK3029",
           costCents: 46000,
@@ -973,7 +1018,7 @@
           pointsProgram: null,
           paidWithCardId: "card_vx",
           refundability: "refundable",
-          cancelBy: "2026-12-04",
+          cancelBy: formatIsoDate(addDays(TODAY, 4)),
           cancelDaysLeft: 4,
           cancellationTerms: "Full refund up to 48h prior",
           travelerIds: ["tr_priya", "tr_dan"],
@@ -985,7 +1030,7 @@
       decisionGroup: {
         id: "dg_maui_lodging",
         tripId: "trip_maui",
-        title: "Maui Lodging (6 nights · Jul 12–18)",
+        title: `Maui Lodging (6 nights · ${MAUI_RANGE_SHORT})`,
         status: "open", // 'open' | 'decided'
         chosenOptionId: null,
         options: [
@@ -999,7 +1044,7 @@
             pointsUsed: 0,
             pointsProgram: null,
             perkEligible: false,
-            cancelText: "Free cancel until Jun 12 (30 days prior)",
+            cancelText: `Free cancel until ${formatShortDate(addDays(MAUI_START, -30))} (30 days prior)`,
             pros: "Full kitchen, 3 bedrooms, walk to beach, easiest for 5 people",
             cons: "No daily housekeeping; $350 cleaning fee",
             votes: { u_jordan: "favorite", u_sam: "up", u_priya: "favorite" },
@@ -1014,7 +1059,7 @@
             pointsUsed: 180000,
             pointsProgram: "World of Hyatt",
             perkEligible: true, // qualifies for Miller's $200 hotel credit!
-            cancelText: "Free cancel until Jul 5 (7 days prior)",
+            cancelText: `Free cancel until ${formatShortDate(addDays(MAUI_START, -7))} (7 days prior)`,
             pros: "Pools + beach chairs included, breakfast with status",
             cons: "Split across 2 rooms; resort fee if cash",
             votes: { u_jordan: "up", u_sam: "favorite" },
@@ -1029,7 +1074,7 @@
             pointsUsed: 0,
             pointsProgram: null,
             perkEligible: true,
-            cancelText: "Free cancel until Jul 10 (48h prior)",
+            cancelText: `Free cancel until ${formatShortDate(addDays(MAUI_START, -2))} (48h prior)`,
             pros: "Cheap backup if Chen family can't make dates",
             cons: "Smaller 2BR; across road from beach",
             votes: { u_jordan: "up" },
@@ -1058,11 +1103,41 @@
     function canWrite() { return currentRole() !== "viewer"; }
     function isOwner() { return currentRole() === "owner"; }
 
+    function renderToast() {
+      const region = $("#toast-region");
+      if (!region) return;
+      region.innerHTML = STATE.toast ? `<div class="toast" role="status">${esc(STATE.toast)}</div>` : "";
+    }
+
     function showToast(msg) {
       STATE.toast = msg;
       clearTimeout(STATE.toastTimer);
-      STATE.toastTimer = setTimeout(() => { STATE.toast = null; render(); }, 3400);
+      STATE.toastTimer = setTimeout(() => {
+        STATE.toast = null;
+        renderToast();
+      }, 3400);
+      renderToast();
+    }
+
+    function openModal(name, triggerSelector) {
+      STATE.modal = name;
+      STATE.modalTriggerSelector = triggerSelector || null;
       render();
+      const dialog = document.querySelector(".dialog[role='dialog']");
+      const focusTarget = dialog?.querySelector("input:not([type='hidden']):not([disabled]), select:not([disabled]), button:not([disabled])") || dialog;
+      focusTarget?.focus();
+    }
+
+    function closeModal(restoreFocus = true) {
+      if (!STATE.modal) return;
+      const selector = STATE.modalTriggerSelector;
+      STATE.modal = null;
+      STATE.modalTriggerSelector = null;
+      render();
+      if (restoreFocus && selector) {
+        const trigger = document.querySelector(selector);
+        if (trigger && typeof trigger.focus === "function") trigger.focus();
+      }
     }
 
     function visibleTripsForActiveHousehold() {
@@ -1110,7 +1185,7 @@
           id: "w_no_lodging",
           sev: "gap",
           label: "Lodging Gap",
-          text: "No lodging booked yet for 6 nights (Jul 12–18). 3 options are waiting on the Compare / Decisions tab.",
+          text: `No lodging booked yet for 6 nights (${MAUI_RANGE_SHORT}). 3 options are waiting on the Compare / Decisions tab.`,
           action: "Open Decisions",
           actionTab: "decisions",
         });
@@ -1185,9 +1260,9 @@
             <button type="button" class="${STATE.themeId === "light" ? "is-private" : ""}" data-set-theme="light">Light</button>
             <button type="button" class="${STATE.themeId === "dark" ? "is-private" : ""}" data-set-theme="dark">Dark</button>
           </div>
-          <span class="sim-pill" title="Active encryption key & R2 isolation prefix">${ICON.shield} ${hh.dekId} · ${hh.r2Prefix}</span>
+          <span class="sim-pill" title="Active household encryption and isolated storage">${ICON.shield} ${esc(hh.vaultLabel)} · ${esc(hh.name)}</span>
           <div class="sim-actions">
-            <button class="btn btn-sm btn-secondary" data-action="openAuthDemo">Google SSO &amp; Invite Gate</button>
+            <button class="btn btn-sm btn-secondary" data-action="openAuthDemo">Google Sign-In &amp; Invite Gate</button>
           </div>
         </div>
       `;
@@ -1206,10 +1281,10 @@
           <button class="nav-link" data-route="today" aria-current="${STATE.route === "today" ? "page" : ""}">Today</button>
           <button class="nav-link" data-route="trip" aria-current="${STATE.route === "trip" ? "page" : ""}">Maui Reunion (Shared)</button>
           <button class="nav-link" data-route="cards" aria-current="${STATE.route === "cards" ? "page" : ""}">Cards</button>
-          <button class="nav-link" data-route="settings" aria-current="${STATE.route === "settings" ? "page" : ""}">Settings &amp; Tenancy</button>
+          <button class="nav-link" data-route="settings" aria-current="${STATE.route === "settings" ? "page" : ""}">Settings &amp; Privacy</button>
 
           <div class="nav-user-wrap">
-            <button class="household-pill-btn" data-action="toggleAccountMenu" title="Switch active household (X-Travel-HQ-Household)">
+            <button class="household-pill-btn" data-action="toggleAccountMenu" title="Switch active household">
               ${ICON.home}
               <span>${esc(hh.name)}</span>
               <span class="tag tag-neutral" style="padding:1px 6px;font-size:11px;">${role}</span>
@@ -1289,7 +1364,7 @@
         <header class="page-header">
           <div class="page-title-group">
             <h3>Today</h3>
-            <p class="page-subline">Active household: <strong>${esc(hh.name)}</strong> · Isolated via <code>${hh.dekId}</code></p>
+            <p class="page-subline">Active household: <strong>${esc(hh.name)}</strong> · Protected by your ${esc(hh.vaultLabel.toLowerCase())}</p>
           </div>
           <div class="page-actions">
             <button class="btn btn-primary" data-route="trip">Open Maui Reunion →</button>
@@ -1325,8 +1400,8 @@
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <div>
               <span class="card-kicker">Next Collaborative Trip</span>
-              <h3 style="margin:4px 0 6px;">Maui Family Reunion 2027</h3>
-              <p class="card-body">Jul 12–18, 2027 · Maui, HI (OGG) · Owned by Miller Family · Shared with Chen Family &amp; Uncle Lee</p>
+              <h3 style="margin:4px 0 6px;">Maui Family Reunion ${MAUI_YEAR}</h3>
+              <p class="card-body">${MAUI_RANGE_FULL} · Maui, HI (OGG) · Owned by Miller Family · Shared with Chen Family &amp; Uncle Lee</p>
             </div>
             <button class="btn btn-primary" data-route="trip">Open Trip Workspace →</button>
           </div>
@@ -1460,7 +1535,7 @@
               const canSeeCost = owned || b.shareCost;
               const canRevealConf = (owned && canWrite()) || (!owned && b.shareConfirmation && canWrite());
               const isRevealed = STATE.revealedIds.has(b.id);
-              const dekLabel = isShared && b.shareConfirmation ? "trip_key (shared DEK)" : HOUSEHOLDS[b.ownerHouseholdId].dekId;
+              const keyLabel = isShared && b.shareConfirmation ? "Shared trip key" : "Private household key";
 
               return `
                 <article class="booking-card ${isShared ? "is-shared" : "is-private"}">
@@ -1483,7 +1558,7 @@
                     <span>
                       Conf #:
                       ${canRevealConf ? `
-                        <button class="masked-btn" data-reveal="${b.id}" title="Encrypted with ${dekLabel}; reveal logs to audit_log">
+                        <button class="masked-btn" data-reveal="${b.id}" title="Encrypted with ${keyLabel}; revealing logs an audit entry">
                           ${isRevealed ? esc(b.confirmation) : "••••" + esc(b.confirmation.slice(-2))}
                         </button>
                       ` : `<span class="text-muted">${ICON.lock} Private to ${esc(HOUSEHOLDS[b.ownerHouseholdId].name)}</span>`}
@@ -1514,12 +1589,12 @@
                         <input type="checkbox" ${b.shareConfirmation ? "checked" : ""} ${canWrite() ? `data-toggle-sub="${b.id}:shareConfirmation"` : "disabled"} />
                         Allow collaborators to reveal confirmation #
                       </label>
-                      <span class="sim-pill" style="margin-left:auto;font-size:10.5px;">Key: ${dekLabel}</span>
+                      <span class="sim-pill" style="margin-left:auto;font-size:10.5px;">Protection: ${keyLabel}</span>
                     </div>
                   ` : owned ? `
                     <div class="booking-subtoggles">
                       <span>${ICON.lock} Strictly private to <strong>${esc(hh.name)}</strong> — excluded from collaborators' itinerary &amp; costs.</span>
-                      <span class="sim-pill" style="margin-left:auto;font-size:10.5px;">Key: ${dekLabel}</span>
+                      <span class="sim-pill" style="margin-left:auto;font-size:10.5px;">Protection: ${keyLabel}</span>
                     </div>
                   ` : ""}
                 </article>
@@ -1533,7 +1608,7 @@
               <p class="card-body">
                 Flip the <strong>Private ↔ Shared</strong> slider on any booking your household owns, then switch <strong>Acting as</strong> at the top to <strong>Priya (Chen Family)</strong> to watch isolation in real time.
               </p>
-              <div class="card-meta" style="margin-top:4px;">• Private items never leave <code>${hh.dekId}</code></div>
+              <div class="card-meta" style="margin-top:4px;">• Private items stay locked inside your household vault</div>
               <div class="card-meta">• Shared costs &amp; confirmation codes stay off until explicitly opted in</div>
               <div class="card-meta">• Passports, cards &amp; emails are NEVER shared cross-household</div>
             </div>
@@ -1848,8 +1923,8 @@
       return `
         <header class="page-header">
           <div class="page-title-group">
-            <h3>Settings &amp; Tenancy — ${esc(hh.name)}</h3>
-            <p class="page-subline">Your role: <strong>${currentRole()}</strong> ${owner ? "(full household administration)" : "(owner-only controls locked via requireOwner())"}</p>
+            <h3>Settings &amp; Privacy — ${esc(hh.name)}</h3>
+            <p class="page-subline">Your role: <strong>${currentRole()}</strong> ${owner ? "(full household administration)" : "(owner-only setting)"}</p>
           </div>
         </header>
 
@@ -1861,13 +1936,13 @@
               ${!owner ? `<span class="tag tag-warn">${ICON.lock} Owner only</span>` : `<span class="tag tag-ok">Owner controls unlocked</span>`}
             </div>
             <table class="table">
-              <thead><tr><th>Member</th><th>Role</th><th>OIDC Subject</th></tr></thead>
+              <thead><tr><th>Member</th><th>Role</th><th>Sign-In Account</th></tr></thead>
               <tbody>
                 ${hh.members.map((m) => `
                   <tr>
                     <td><strong>${esc(m.name)}</strong><br/><span class="text-muted" style="font-size:12px;">${esc(m.email)}</span></td>
                     <td><span class="tag ${m.role === "owner" ? "tag-accent" : "tag-neutral"}">${m.role}</span></td>
-                    <td><code>${esc(m.authSubject)}</code></td>
+                    <td><span class="tag tag-ok">${esc(m.signInMethod)}</span></td>
                   </tr>
                 `).join("")}
               </tbody>
@@ -1919,23 +1994,23 @@
                 <span class="num">${hh.byoAnthropic ? `<span class="tag tag-ok">BYO Anthropic Key · Uncapped</span>` : `${hh.aiUsed} / ${hh.aiLimit} extractions`}</span>
               </div>
               <div class="meter-track"><div class="meter-fill" style="width:${hh.byoAnthropic ? 100 : pct}%;background:${hh.byoAnthropic ? "var(--color-ok)" : "var(--color-accent)"};"></div></div>
-              <div class="text-muted" style="font-size:12px;">Shared Workers AI extractions are capped per household to protect billing; BYO Anthropic API key is encrypted under <code>${hh.dekId}</code>.</div>
+              <div class="text-muted" style="font-size:12px;">Shared Workers AI extractions are capped per household to protect billing; your personal Anthropic API key is encrypted with your household's private key.</div>
             </div>
           </section>
 
-          <!-- Encryption, R2 Isolation & Audit Log -->
+          <!-- Encryption, Storage Isolation & Audit Log -->
           <section class="card" style="gap:10px;">
-            <span class="card-kicker">Tenant isolation: D1 + R2 + per-household DEK</span>
+            <span class="card-kicker">Household privacy &amp; encryption</span>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;">
               <div class="inset-box">
-                <div class="text-muted" style="font-size:11.5px;">Household DEK (Wrapped)</div>
-                <code>${hh.dekId}</code>
-                <div class="ok" style="font-size:11.5px;margin-top:4px;">AES-256-GCM + AAD bound</div>
+                <div class="text-muted" style="font-size:11.5px;">Household Encryption Key</div>
+                <strong>${esc(hh.vaultLabel)}</strong>
+                <div class="ok" style="font-size:11.5px;margin-top:4px;">AES-256-GCM record-bound encryption</div>
               </div>
               <div class="inset-box">
-                <div class="text-muted" style="font-size:11.5px;">Private R2 Blob Prefix</div>
-                <code>${hh.r2Prefix}*</code>
-                <div class="ok" style="font-size:11.5px;margin-top:4px;">Encrypted before R2.put()</div>
+                <div class="text-muted" style="font-size:11.5px;">Private File Storage</div>
+                <strong>${esc(hh.storageLabel)}</strong>
+                <div class="ok" style="font-size:11.5px;margin-top:4px;">Encrypted before saving to cloud storage</div>
               </div>
             </div>
 
@@ -1987,10 +2062,10 @@
         const isTripOwnerHh = trip.ownerHouseholdId === hh.id;
         return `
           <div class="dialog-backdrop" data-close-modal="1">
-            <div class="dialog" onclick="event.stopPropagation()">
+            <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title-collaborators" tabindex="-1" onclick="event.stopPropagation()">
               <div class="dialog-header">
-                <h4 style="margin:0;">Share &amp; Collaborators — ${esc(trip.title)}</h4>
-                <button class="btn btn-sm btn-ghost" data-close-modal="1">✕</button>
+                <h4 id="modal-title-collaborators" style="margin:0;">Share &amp; Collaborators — ${esc(trip.title)}</h4>
+                <button type="button" class="btn btn-sm btn-ghost" data-close-modal="1" aria-label="Close dialog">✕</button>
               </div>
               <p class="card-body">
                 Invite an <strong>individual</strong> OR an <strong>entire household</strong> to collaborate on this trip.
@@ -2057,12 +2132,13 @@
       }
 
       if (STATE.modal === "addBooking") {
+        const defaultCancelBy = formatIsoDate(addDays(TODAY, 5));
         return `
           <div class="dialog-backdrop" data-close-modal="1">
-            <div class="dialog" onclick="event.stopPropagation()">
+            <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title-add-booking" tabindex="-1" onclick="event.stopPropagation()">
               <div class="dialog-header">
-                <h4 style="margin:0;">Add Booking to Maui Reunion</h4>
-                <button class="btn btn-sm btn-ghost" data-close-modal="1">✕</button>
+                <h4 id="modal-title-add-booking" style="margin:0;">Add Booking to Maui Reunion</h4>
+                <button type="button" class="btn btn-sm btn-ghost" data-close-modal="1" aria-label="Close dialog">✕</button>
               </div>
               <form id="add-booking-form" style="display:grid;gap:12px;">
                 <div class="inset-accent" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
@@ -2106,8 +2182,8 @@
                     </select>
                   </div>
                   <div class="field">
-                    <label>Free Cancel By</label>
-                    <input class="input" id="nb-cancel" type="date" value="2026-12-05" />
+                    <label for="nb-cancel">Free Cancel By</label>
+                    <input class="input" id="nb-cancel" type="date" value="${defaultCancelBy}" />
                   </div>
                 </div>
                 <div class="field">
@@ -2130,17 +2206,17 @@
       if (STATE.modal === "authDemo") {
         return `
           <div class="dialog-backdrop" data-close-modal="1">
-            <div class="dialog" onclick="event.stopPropagation()">
+            <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title-auth-demo" tabindex="-1" onclick="event.stopPropagation()">
               <div class="dialog-header">
-                <h4 style="margin:0;">Google SSO &amp; Invite-Only Gate Preview</h4>
-                <button class="btn btn-sm btn-ghost" data-close-modal="1">✕</button>
+                <h4 id="modal-title-auth-demo" style="margin:0;">Google Sign-In &amp; Invite-Only Gate Preview</h4>
+                <button type="button" class="btn btn-sm btn-ghost" data-close-modal="1" aria-label="Close dialog">✕</button>
               </div>
 
               <div class="inset-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                <span style="font-size:12.5px;"><code>SIGNUP_MODE</code> env var:</span>
+                <span style="font-size:12.5px;">Sign-up access policy:</span>
                 <div class="vis-slider">
-                  <button type="button" class="${STATE.authSignupMode === "invite_only" ? "is-private" : ""}" data-auth-mode="invite_only">${ICON.lock} invite_only</button>
-                  <button type="button" class="${STATE.authSignupMode === "open" ? "is-shared" : ""}" data-auth-mode="open">${ICON.users} open</button>
+                  <button type="button" class="${STATE.authSignupMode === "invite_only" ? "is-private" : ""}" data-auth-mode="invite_only">${ICON.lock} Invite only</button>
+                  <button type="button" class="${STATE.authSignupMode === "open" ? "is-shared" : ""}" data-auth-mode="open">${ICON.users} Open sign-up</button>
                 </div>
               </div>
 
@@ -2150,10 +2226,10 @@
 
               <form id="auth-sim-form" style="display:grid;gap:10px;">
                 <div class="field">
-                  <label>Simulate verified Google OIDC email (try <code>stranger@example.com</code> vs <code>Brother.Mike@Example.com</code>)</label>
+                  <label for="auth-sim-email">Simulate verified Google sign-in email (try <code>stranger@example.com</code> vs <code>Brother.Mike@Example.com</code>)</label>
                   <input class="input" id="auth-sim-email" value="${esc(STATE.authTestEmail)}" required />
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%;">Continue with Google (Simulated OIDC Callback)</button>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Continue with Google (Simulated Sign-In)</button>
               </form>
 
               ${STATE.authResult ? `
@@ -2189,10 +2265,10 @@
         ].join("\n");
         return `
           <div class="dialog-backdrop" data-close-modal="1">
-            <div class="dialog dialog-wide" onclick="event.stopPropagation()">
+            <div class="dialog dialog-wide" role="dialog" aria-modal="true" aria-labelledby="modal-title-ics-preview" tabindex="-1" onclick="event.stopPropagation()">
               <div class="dialog-header">
-                <h4 style="margin:0;">RFC 5545 .ics Feed Preview</h4>
-                <button class="btn btn-sm btn-ghost" data-close-modal="1">✕</button>
+                <h4 id="modal-title-ics-preview" style="margin:0;">Calendar Feed (.ics) Preview</h4>
+                <button type="button" class="btn btn-sm btn-ghost" data-close-modal="1" aria-label="Close dialog">✕</button>
               </div>
               <div class="card-meta">URL: <code>${esc(feed?.url || "")}</code></div>
               <pre style="margin:0;padding:14px;border-radius:8px;background:var(--color-surface-2);border:1px solid var(--color-divider);font-family:var(--font-mono);font-size:12px;overflow:auto;color:var(--color-text);">${esc(icsText)}</pre>
@@ -2221,7 +2297,6 @@
           ${STATE.route === "settings" ? renderSettings() : ""}
         </main>
         ${renderModal()}
-        ${STATE.toast ? `<div class="toast" role="status">${esc(STATE.toast)}</div>` : ""}
       `;
       wireEvents();
     }
@@ -2234,6 +2309,7 @@
           if (STATE.themeId === next) return;
           STATE.themeId = next;
           try { localStorage.setItem("travelhq.www.theme", next); } catch (e) {}
+          render();
           showToast(`Switched to Aurora Field ${next === "dark" ? "Dark" : "Light"} mode.`);
         };
       });
@@ -2247,6 +2323,7 @@
           STATE.activeHouseholdId = p.defaultHousehold;
           STATE.accountMenuOpen = false;
           STATE.revealedIds.clear();
+          render();
           showToast(`Switched to ${p.name} (${currentHousehold().name} · ${currentRole()})`);
         };
       }
@@ -2278,7 +2355,8 @@
           STATE.activeHouseholdId = el.dataset.switchHh;
           STATE.accountMenuOpen = false;
           STATE.revealedIds.clear();
-          showToast(`Switched active household → ${currentHousehold().name} (X-Travel-HQ-Household: ${STATE.activeHouseholdId})`);
+          render();
+          showToast(`Switched active household → ${currentHousehold().name}`);
         };
       });
 
@@ -2294,6 +2372,7 @@
             item.shareCost = false;
             item.shareConfirmation = false;
           }
+          render();
           showToast(
             vis === "shared"
               ? `"${item.title}" is now SHARED with trip collaborators.`
@@ -2309,15 +2388,14 @@
           const b = STATE.bookings.find((x) => x.id === id);
           if (!b) return;
           b[field] = el.checked;
+          render();
           if (field === "shareConfirmation") {
-            showToast(el.checked ? "Confirmation # re-encrypted under trip_key for collaborators." : "Confirmation # re-encrypted under your private household DEK.");
-          } else {
-            render();
+            showToast(el.checked ? "Confirmation # re-encrypted under the shared trip key for collaborators." : "Confirmation # re-locked under your private household key.");
           }
         };
       });
 
-      // Tap-to-reveal confirmation # (also writes live audit_log entry!)
+      // Tap-to-reveal confirmation # (also writes live audit entry!)
       document.querySelectorAll("[data-reveal]").forEach((el) => {
         el.onclick = () => {
           const id = el.dataset.reveal;
@@ -2335,7 +2413,8 @@
             event: "confirmation_reveal",
             detail: `Revealed confirmation # for "${b.title}"`,
           });
-          showToast(`Decrypted & logged confirmation_reveal to ${hh.name} audit_log.`);
+          render();
+          showToast(`Decrypted confirmation # and recorded reveal in ${hh.name} activity log.`);
         };
       });
 
@@ -2353,6 +2432,7 @@
       document.querySelectorAll("[data-add-reminder]").forEach((el) => {
         el.onclick = () => {
           STATE.checklistReminders.push(el.dataset.addReminder);
+          render();
           showToast("Added 48h pre-cancellation reminder to trip checklist.");
         };
       });
@@ -2370,6 +2450,7 @@
       document.querySelectorAll("[data-choose-opt]").forEach((el) => {
         el.onclick = () => {
           const opt = STATE.decisionGroup.options.find((o) => o.id === el.dataset.chooseOpt);
+          const promotedCancelBy = formatIsoDate(addDays(MAUI_START, -7));
           STATE.decisionGroup.status = "decided";
           STATE.decisionGroup.chosenOptionId = opt.id;
           STATE.bookings.push({
@@ -2382,7 +2463,7 @@
             kind: "lodging",
             status: "planned",
             title: opt.title,
-            subtitle: "Jul 12 – Jul 18 · 6 nights (promoted from Decision Board)",
+            subtitle: `${MAUI_RANGE_SHORT} · 6 nights (promoted from Decision Board)`,
             location: opt.location,
             confirmation: "PENDING",
             costCents: opt.costCents,
@@ -2390,12 +2471,13 @@
             pointsProgram: opt.pointsProgram,
             paidWithCardId: "card_csr",
             refundability: "refundable",
-            cancelBy: "2027-06-12",
-            cancelDaysLeft: 194,
+            cancelBy: promotedCancelBy,
+            cancelDaysLeft: daysUntilIso(promotedCancelBy),
             cancellationTerms: opt.cancelText,
             travelerIds: ["tr_jordan", "tr_sam", "tr_ruth", "tr_priya", "tr_dan"],
             lintFlags: [],
           });
+          render();
           showToast(`Promoted "${opt.title}" to Maui itinerary & cleared the Lodging Gap warning!`);
         };
       });
@@ -2406,6 +2488,7 @@
           STATE.bookings = STATE.bookings.filter((b) => b.id !== prevId);
           STATE.decisionGroup.status = "open";
           STATE.decisionGroup.chosenOptionId = null;
+          render();
           showToast("Reopened lodging decision and removed promoted booking.");
         };
       }
@@ -2417,6 +2500,7 @@
           const card = currentHousehold().cards.find((c) => c.id === cid);
           const perk = card.perks.find((p) => p.id === pid);
           perk.used = el.checked;
+          render();
           showToast(`${perk.name} marked ${perk.used ? "used" : "unspent"} — Trip Linter & Decision Board updated.`);
         };
       });
@@ -2435,6 +2519,7 @@
           const hh = currentHousehold();
           hh.invites.push({ id: "inv_" + Date.now(), email, role, kind: "join_household", expiresIn: "7 days", token: "inv_" + Math.random().toString(36).slice(2, 8) });
           hh.auditLog.unshift({ at: "just now", actor: currentPersona().name, event: "member_invited", detail: `Invited ${email} as ${role}` });
+          render();
           showToast(`Pre-loaded invite for ${email} (${role}).`);
         };
       }
@@ -2445,6 +2530,7 @@
         el.onclick = () => {
           const hh = currentHousehold();
           hh.invites = hh.invites.filter((i) => i.id !== el.dataset.revokeInvite);
+          render();
           showToast("Invite revoked.");
         };
       });
@@ -2453,6 +2539,7 @@
         regenBtn.onclick = () => {
           const hh = currentHousehold();
           hh.forwardAddress = `h-${Math.random().toString(16).slice(2, 8)}@thetravelhq.app`;
+          render();
           showToast(`Rotated forward address → ${hh.forwardAddress}`);
         };
       }
@@ -2461,7 +2548,8 @@
         createIcsBtn.onclick = () => {
           const hh = currentHousehold();
           const tok = "tok_" + Math.random().toString(36).slice(2, 10);
-          hh.icsFeeds.unshift({ id: "ics_" + Date.now(), scope: `${currentPersona().name} only`, includeConfirmations: false, url: `https://app.thetravelhq.app/api/calendar/${tok}.ics`, createdAt: "2026-11-30" });
+          hh.icsFeeds.unshift({ id: "ics_" + Date.now(), scope: `${currentPersona().name} only`, includeConfirmations: false, url: `https://app.thetravelhq.app/api/calendar/${tok}.ics`, createdAt: formatIsoDate(TODAY) });
+          render();
           showToast("Created revocable private .ics feed URL.");
         };
       }
@@ -2469,23 +2557,32 @@
         el.onclick = () => {
           const hh = currentHousehold();
           hh.icsFeeds = hh.icsFeeds.filter((f) => f.id !== el.dataset.revokeIcs);
-          showToast("Calendar feed token revoked (now returns 404).");
+          render();
+          showToast("Calendar feed token revoked.");
         };
       });
       document.querySelectorAll("[data-preview-ics]").forEach((el) => {
-        el.onclick = () => { STATE.icsPreviewFeedId = el.dataset.previewIcs; STATE.modal = "icsPreview"; render(); };
+        el.onclick = () => {
+          STATE.icsPreviewFeedId = el.dataset.previewIcs;
+          openModal("icsPreview", `[data-preview-ics="${el.dataset.previewIcs}"]`);
+        };
       });
 
       // Open / Close Modals
       const openCollab = $('[data-action="openCollaborators"]');
-      if (openCollab) openCollab.onclick = () => { STATE.modal = "collaborators"; render(); };
+      if (openCollab) openCollab.onclick = () => openModal("collaborators", '[data-action="openCollaborators"]');
       const openAddBk = $('[data-action="openAddBooking"]');
-      if (openAddBk) openAddBk.onclick = () => { STATE.modal = "addBooking"; render(); };
+      if (openAddBk) openAddBk.onclick = () => openModal("addBooking", '[data-action="openAddBooking"]');
       document.querySelectorAll('[data-action="openAuthDemo"]').forEach((el) => {
-        el.onclick = () => { STATE.accountMenuOpen = false; STATE.authResult = null; STATE.modal = "authDemo"; render(); };
+        el.onclick = () => {
+          const fromMenu = Boolean(el.closest(".nav-user-menu"));
+          STATE.accountMenuOpen = false;
+          STATE.authResult = null;
+          openModal("authDemo", fromMenu ? ".household-pill-btn" : '.sim-actions [data-action="openAuthDemo"]');
+        };
       });
       document.querySelectorAll("[data-close-modal]").forEach((el) => {
-        el.onclick = () => { STATE.modal = null; render(); };
+        el.onclick = () => closeModal(true);
       });
 
       // Modal: Collaborators form & revoke
@@ -2501,9 +2598,11 @@
             if (!trip.collaboratorHouseholds.some((c) => c.householdId === "hh_ski")) {
               trip.collaboratorHouseholds.push({ householdId: "hh_ski", role });
             }
+            render();
             showToast(`Invited entire household ("Extended Ski Crew") as ${role}.`);
           } else {
             trip.collaboratorUsers.push({ email: target.toLowerCase(), name: target.split("@")[0], role });
+            render();
             showToast(`Invited individual ${target} as ${role}.`);
           }
         };
@@ -2511,12 +2610,14 @@
       document.querySelectorAll("[data-remove-collab-hh]").forEach((el) => {
         el.onclick = () => {
           STATE.trips[0].collaboratorHouseholds = STATE.trips[0].collaboratorHouseholds.filter((c) => c.householdId !== el.dataset.removeCollabHh);
+          render();
           showToast("Revoked household collaborator access immediately.");
         };
       });
       document.querySelectorAll("[data-remove-collab-user]").forEach((el) => {
         el.onclick = () => {
           STATE.trips[0].collaboratorUsers = STATE.trips[0].collaboratorUsers.filter((c) => c.email !== el.dataset.removeCollabUser);
+          render();
           showToast("Revoked individual collaborator access.");
         };
       });
@@ -2536,6 +2637,7 @@
         addBkForm.onsubmit = (e) => {
           e.preventDefault();
           const vis = $("#nb-vis").value;
+          const cancelVal = $("#nb-cancel").value || null;
           STATE.bookings.unshift({
             id: "bk_" + Date.now(),
             tripId: "trip_maui",
@@ -2546,7 +2648,7 @@
             kind: $("#nb-kind").value,
             status: "booked",
             title: $("#nb-title").value.trim(),
-            subtitle: "Jul 15 · 9:00 AM HST",
+            subtitle: `${formatShortDate(MAUI_DAY4)} · 9:00 AM HST`,
             location: "Maui, HI",
             confirmation: "NEW" + Math.floor(1000 + Math.random() * 9000),
             costCents: Math.round(Number($("#nb-cost").value || 0) * 100),
@@ -2554,14 +2656,14 @@
             pointsProgram: null,
             paidWithCardId: $("#nb-card").value || null,
             refundability: $("#nb-refund").value,
-            cancelBy: $("#nb-cancel").value || null,
-            cancelDaysLeft: 5,
+            cancelBy: cancelVal,
+            cancelDaysLeft: daysUntilIso(cancelVal),
             cancellationTerms: "User-entered cancellation cutoff",
             travelerIds: STATE.activeHouseholdId === "hh_miller" ? ["tr_jordan", "tr_sam"] : ["tr_priya", "tr_dan"],
             lintFlags: [],
           });
-          STATE.modal = null;
           STATE.tripTab = "overview";
+          closeModal(true);
           showToast(`Added "${STATE.bookings[0].title}" as ${vis.toUpperCase()}.`);
         };
       }
@@ -2583,32 +2685,44 @@
           if (existing) {
             STATE.authResult = {
               ok: true,
-              title: "200 OK · Signed in via pinned Google auth_subject",
-              detail: `Matched existing user ${existing.name} (${norm}). Session cookie issued (HttpOnly; Secure; SameSite=Lax).`,
+              title: "Signed in via verified Google account",
+              detail: `Matched existing account ${existing.name} (${norm}) and started a secure session.`,
             };
           } else if (invited) {
             STATE.authResult = {
               ok: true,
-              title: "201 Created · Pre-loaded invite redeemed!",
-              detail: `Normalized "${raw}" → "${norm}", verified email_verified=true, bound Google sub to user.auth_subject, provisioned new household + wrapped DEK atomically.`,
+              title: "Invite redeemed — Household ready!",
+              detail: `Matched "${raw}" to "${norm}", verified Google sign-in, and provisioned a new private household vault.`,
             };
           } else if (STATE.authSignupMode === "open") {
             STATE.authResult = {
               ok: true,
-              title: "201 Created · Open signup → New Household Provisioned",
-              detail: `Created user (${norm}), new household, wrapped DEK (v2), R2 prefix tenants/hh_new/, and auto-provisioned forward address.`,
+              title: "Open sign-up — New Household Provisioned",
+              detail: `Created account (${norm}), new private household vault, isolated storage, and personal forwarding address.`,
             };
           } else {
             STATE.authResult = {
               ok: false,
-              title: "403 Forbidden · Invite Only (No Public Signups)",
-              detail: `"${norm}" is not on the pre-loaded invite list and has no existing account. Zero rows created in D1.`,
+              title: "Invite Only (No Public Sign-Ups)",
+              detail: `"${norm}" is not on the pre-loaded invite list and has no existing account. No account was created.`,
             };
           }
           render();
         };
       }
     }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (STATE.modal) {
+        e.preventDefault();
+        closeModal(true);
+      } else if (STATE.accountMenuOpen) {
+        STATE.accountMenuOpen = false;
+        render();
+        document.querySelector(".household-pill-btn")?.focus();
+      }
+    });
 
     render();
   </script>
