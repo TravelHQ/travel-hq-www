@@ -11,6 +11,7 @@
   <meta property="og:title" content="Travel HQ — Private Family & Group Travel Planning" />
   <meta property="og:description" content="Multi-household trip planning with Private↔Shared bookings, Decision Boards, Cancellation Radar, Credit Card Protections, and synced Light & Dark modes." />
   <meta property="og:image" content="./assets/hero-overview.png" />
+  <link rel="preload" as="image" href="./assets/demo-private-shared-poster.webp" fetchpriority="high" />
   <meta name="theme-color" content="#edf4f5" />
   <script>
     try {
@@ -145,13 +146,21 @@
             </div>
           </div>
           <div class="browser-viewport">
-            <img
-              id="hero-stage-img"
+            <video
+              id="hero-stage-video"
               class="walkthrough-zoomable"
-              src="./assets/demo-private-shared.gif"
-              alt="Screen recording of Travel HQ in Aurora Field showing Today hero, household switcher, and Maui trip overview"
+              width="1280"
+              height="800"
+              poster="./assets/demo-private-shared-poster.webp"
+              preload="auto"
+              loop
+              muted
+              playsinline
               title="Click to view fullscreen"
-            />
+            >
+              <source src="./assets/demo-private-shared.webm" type="video/webm" />
+              <source src="./assets/demo-private-shared.mp4" type="video/mp4" />
+            </video>
           </div>
           <div class="viewport-caption">
             <span id="hero-stage-caption">
@@ -239,14 +248,21 @@
             <div class="feature-media">
               <div class="media-frame">
                 <div class="media-inner">
-                  <img
-                    src="./assets/demo-private-shared.gif"
-                    class="walkthrough-zoomable"
+                  <video
+                    class="walkthrough-zoomable feature-video"
                     data-lightbox-key="private-shared"
-                    loading="lazy"
-                    alt="Walkthrough of Today view, Household Switcher, and Maui Trip Overview in Aurora Field"
+                    width="1280"
+                    height="800"
+                    poster="./assets/demo-private-shared-poster.webp"
+                    preload="none"
+                    loop
+                    muted
+                    playsinline
                     title="Click to view fullscreen"
-                  />
+                  >
+                    <source src="./assets/demo-private-shared.webm" type="video/webm" />
+                    <source src="./assets/demo-private-shared.mp4" type="video/mp4" />
+                  </video>
                   <div class="media-footer">
                     <span>Today hero → household switcher → Maui itinerary</span>
                     <button type="button" class="btn-expand" data-lightbox-key="private-shared" aria-label="View Today and Households walkthrough fullscreen">
@@ -279,14 +295,21 @@
             <div class="feature-media">
               <div class="media-frame">
                 <div class="media-inner">
-                  <img
-                    src="./assets/demo-decisions-cards.gif"
-                    class="walkthrough-zoomable"
+                  <video
+                    class="walkthrough-zoomable feature-video"
                     data-lightbox-key="decisions"
-                    loading="lazy"
-                    alt="Walkthrough of the Pre-Booking Decision Board voting and option creation in Aurora Field"
+                    width="1280"
+                    height="800"
+                    poster="./assets/demo-decisions-cards-poster.webp"
+                    preload="none"
+                    loop
+                    muted
+                    playsinline
                     title="Click to view fullscreen"
-                  />
+                  >
+                    <source src="./assets/demo-decisions-cards.webm" type="video/webm" />
+                    <source src="./assets/demo-decisions-cards.mp4" type="video/mp4" />
+                  </video>
                   <div class="media-footer">
                     <span>Side-by-side comparison, voting &amp; add-option form</span>
                     <button type="button" class="btn-expand" data-lightbox-key="decisions" aria-label="View Decision Board walkthrough fullscreen">
@@ -317,14 +340,21 @@
             <div class="feature-media">
               <div class="media-frame">
                 <div class="media-inner">
-                  <img
-                    src="./assets/demo-radar-linter.gif"
-                    class="walkthrough-zoomable"
+                  <video
+                    class="walkthrough-zoomable feature-video"
                     data-lightbox-key="radar"
-                    loading="lazy"
-                    alt="Walkthrough of Trip Linter warnings and the adaptive Add Booking dialog in Aurora Field"
+                    width="1280"
+                    height="800"
+                    poster="./assets/demo-radar-linter-poster.webp"
+                    preload="none"
+                    loop
+                    muted
+                    playsinline
                     title="Click to view fullscreen"
-                  />
+                  >
+                    <source src="./assets/demo-radar-linter.webm" type="video/webm" />
+                    <source src="./assets/demo-radar-linter.mp4" type="video/mp4" />
+                  </video>
                   <div class="media-footer">
                     <span>Trip Linter gaps → adaptive Add Booking &amp; Cancellation rules</span>
                     <button type="button" class="btn-expand" data-lightbox-key="radar" aria-label="View Trip Linter and Bookings walkthrough fullscreen">
@@ -356,14 +386,21 @@
             <div class="feature-media">
               <div class="media-frame">
                 <div class="media-inner">
-                  <img
-                    src="./assets/demo-cards-packet.gif"
-                    class="walkthrough-zoomable"
+                  <video
+                    class="walkthrough-zoomable feature-video"
                     data-lightbox-key="cards"
-                    loading="lazy"
-                    alt="Walkthrough of Printable Travel Packet, Calendar Feeds, Aurora Field Light and Dark modes, and Cards Coming Soon"
+                    width="1280"
+                    height="800"
+                    poster="./assets/demo-cards-packet-poster.webp"
+                    preload="none"
+                    loop
+                    muted
+                    playsinline
                     title="Click to view fullscreen"
-                  />
+                  >
+                    <source src="./assets/demo-cards-packet.webm" type="video/webm" />
+                    <source src="./assets/demo-cards-packet.mp4" type="video/mp4" />
+                  </video>
                   <div class="media-footer">
                     <span>Travel Packet → Calendar Feeds → Light &amp; Dark mode</span>
                     <button type="button" class="btn-expand" data-lightbox-key="cards" aria-label="View Travel Packet and Dark Mode walkthrough fullscreen">
@@ -515,7 +552,19 @@
         </div>
       </div>
       <div class="lightbox-stage">
-        <img id="lightbox-img" src="./assets/demo-private-shared.gif" alt="" />
+        <video
+          id="lightbox-video"
+          width="1280"
+          height="800"
+          poster="./assets/demo-private-shared-poster.webp"
+          preload="none"
+          loop
+          muted
+          playsinline
+        >
+          <source src="./assets/demo-private-shared.webm" type="video/webm" />
+          <source src="./assets/demo-private-shared.mp4" type="video/mp4" />
+        </video>
       </div>
       <div class="lightbox-caption" id="lightbox-caption"></div>
     </div>
@@ -526,34 +575,83 @@
     const PREVIEWS = {
       "private-shared": {
         title: "Today & Households",
-        src: "./assets/demo-private-shared.gif",
+        webm: "./assets/demo-private-shared.webm",
+        mp4: "./assets/demo-private-shared.mp4",
+        poster: "./assets/demo-private-shared-poster.webp",
         url: "app.thetravelhq.app/",
         caption: "Start on <strong>Today</strong> with Free-Cancellation Radar and your active itinerary, switch households in one click, and dive straight into shared or private bookings.",
       },
       decisions: {
         title: "Pre-Booking Decision Board",
-        src: "./assets/demo-decisions-cards.gif",
+        webm: "./assets/demo-decisions-cards.webm",
+        mp4: "./assets/demo-decisions-cards.mp4",
+        poster: "./assets/demo-decisions-cards-poster.webp",
         url: "app.thetravelhq.app/trips/maui-reunion#decisions",
         caption: "Compare candidate lodging side by side with <strong>Top pick / Yes / Pass</strong> votes, notes, and one-click winner promotion straight to the itinerary.",
       },
       radar: {
         title: "Trip Check Linter & Structured Bookings",
-        src: "./assets/demo-radar-linter.gif",
+        webm: "./assets/demo-radar-linter.webm",
+        mp4: "./assets/demo-radar-linter.mp4",
+        poster: "./assets/demo-radar-linter-poster.webp",
         url: "app.thetravelhq.app/trips/maui-reunion",
         caption: "Catch lodging gaps and expiring passports automatically with <strong>Trip Check</strong>, and add structured bookings with explicit refundability rules.",
       },
       cards: {
         title: "Travel Packet, Calendar Feeds & Light / Dark Mode",
-        src: "./assets/demo-cards-packet.gif",
+        webm: "./assets/demo-cards-packet.webm",
+        mp4: "./assets/demo-cards-packet.mp4",
+        poster: "./assets/demo-cards-packet-poster.webp",
         url: "app.thetravelhq.app/settings",
         caption: "Print an offline <strong>Travel Packet</strong>, subscribe to private <code>.ics</code> calendar feeds, toggle synced <strong>Light &amp; Dark modes</strong>, and preview the upcoming Cards &amp; Points Optimizer.",
       },
     };
 
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function safePlay(video) {
+      if (!video || reducedMotionQuery.matches) return;
+      const promise = video.play();
+      if (promise && typeof promise.catch === "function") {
+        promise.catch(() => {});
+      }
+    }
+
+    function showStaticPoster(video) {
+      if (!video) return;
+      video.pause();
+      video.removeAttribute("autoplay");
+      video.preload = "none";
+      video.load();
+    }
+
+    function setVideoPreview(video, preview, { autoplay }) {
+      if (!video || !preview) return;
+      video.poster = preview.poster;
+      const webmSource = video.querySelector('source[type="video/webm"]');
+      const mp4Source = video.querySelector('source[type="video/mp4"]');
+      if (webmSource) webmSource.src = preview.webm;
+      if (mp4Source) mp4Source.src = preview.mp4;
+      if (autoplay && !reducedMotionQuery.matches) {
+        video.preload = "auto";
+        video.load();
+        safePlay(video);
+      } else {
+        showStaticPoster(video);
+      }
+    }
+
     let currentHeroKey = "private-shared";
-    const img = document.getElementById("hero-stage-img");
+    const heroVideo = document.getElementById("hero-stage-video");
     const urlEl = document.getElementById("hero-url");
     const capEl = document.getElementById("hero-stage-caption");
+
+    if (reducedMotionQuery.matches) {
+      showStaticPoster(heroVideo);
+    } else if (heroVideo) {
+      heroVideo.autoplay = true;
+      safePlay(heroVideo);
+    }
 
     document.querySelectorAll("[data-preview]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -564,16 +662,40 @@
         document.querySelectorAll("[data-preview]").forEach((b) => {
           b.setAttribute("aria-selected", b === btn ? "true" : "false");
         });
-        img.src = p.src;
-        img.alt = p.title;
+        setVideoPreview(heroVideo, p, { autoplay: true });
         urlEl.textContent = p.url;
         capEl.innerHTML = p.caption;
       });
     });
 
+    // ── Viewport-Driven Playback for Feature Walkthrough Videos ──
+    const featureVideos = Array.from(document.querySelectorAll(".feature-video"));
+    const visibleFeatureVideos = new Set();
+
+    if ("IntersectionObserver" in window) {
+      const featureObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const video = entry.target;
+            if (entry.isIntersecting) {
+              visibleFeatureVideos.add(video);
+              safePlay(video);
+            } else {
+              visibleFeatureVideos.delete(video);
+              video.pause();
+            }
+          });
+        },
+        { rootMargin: "120px 0px", threshold: 0.1 },
+      );
+      featureVideos.forEach((video) => featureObserver.observe(video));
+    } else if (!reducedMotionQuery.matches) {
+      featureVideos.forEach((video) => safePlay(video));
+    }
+
     // ── Fullscreen Walkthrough Lightbox ──
     const lightbox = document.getElementById("walkthrough-lightbox");
-    const lbImg = document.getElementById("lightbox-img");
+    const lbVideo = document.getElementById("lightbox-video");
     const lbTitle = document.getElementById("lightbox-title");
     const lbIndex = document.getElementById("lightbox-index");
     const lbCaption = document.getElementById("lightbox-caption");
@@ -584,8 +706,7 @@
       lbCurrentIdx = (idx + PREVIEW_ORDER.length) % PREVIEW_ORDER.length;
       const key = PREVIEW_ORDER[lbCurrentIdx];
       const p = PREVIEWS[key];
-      lbImg.src = p.src;
-      lbImg.alt = p.title;
+      setVideoPreview(lbVideo, p, { autoplay: true });
       lbTitle.textContent = p.title;
       lbIndex.textContent = (lbCurrentIdx + 1) + " / " + PREVIEW_ORDER.length;
       lbCaption.innerHTML = p.caption;
@@ -602,13 +723,26 @@
 
     function closeLightbox() {
       if (lightbox.hidden) return;
+      lbVideo?.pause();
       lightbox.hidden = true;
       document.body.style.overflow = "";
       if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
     }
 
+    reducedMotionQuery.addEventListener("change", (e) => {
+      if (e.matches) {
+        showStaticPoster(heroVideo);
+        featureVideos.forEach((v) => showStaticPoster(v));
+        showStaticPoster(lbVideo);
+      } else {
+        safePlay(heroVideo);
+        visibleFeatureVideos.forEach((v) => safePlay(v));
+        if (!lightbox.hidden) safePlay(lbVideo);
+      }
+    });
+
     document.getElementById("hero-fullscreen-btn")?.addEventListener("click", () => openLightbox(currentHeroKey));
-    img?.addEventListener("click", () => openLightbox(currentHeroKey));
+    heroVideo?.addEventListener("click", () => openLightbox(currentHeroKey));
     document.querySelectorAll("[data-lightbox-key]").forEach((el) => {
       el.addEventListener("click", () => openLightbox(el.dataset.lightboxKey));
     });
