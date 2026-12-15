@@ -20,14 +20,14 @@ npm run check
 
 ## Repository Guardrails
 
-- **Secret isolation**: Never pass `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, or `environment: production` into `.github/workflows/ci.yml` or any pull-request-triggered workflow.
-- **Deploy workflow**: Keep `package-manager-cache: false` and the production environment/actor guards in `.github/workflows/deploy.yml` intact so PR caches never influence production deploys.
+- **Secret isolation**: Never pass `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, or `environment: production` into `.github/workflows/ci.yml`, the `validate` job in `.github/workflows/deploy.yml`, or any pull-request-triggered workflow.
+- **Deploy workflow**: `.github/workflows/deploy.yml` runs `npm run check` in a secret-free `validate` job before production deployment (`deploy` requires `needs: validate`). Keep `package-manager-cache: false`, `cancel-in-progress: false`, and the production environment/actor guards in `.github/workflows/deploy.yml` intact so PR caches never influence production deploys and broken builds never reach Cloudflare Workers.
 - **Production routes**: Do not alter the `routes` or `[assets]` configuration in `wrangler.toml` unless explicitly requested.
 - **Strict checks**: Do not weaken `.htmlvalidate.json`, `.stylelintrc.json`, or `scripts/check-links.mjs` to mask errors. Fix the underlying HTML, CSS, asset path, or config issue instead.
 
 ## Branch Protection (`main` Ruleset)
 
-To block merging pull requests until CI passes, configure a GitHub repository ruleset targeting `main` (`~DEFAULT_BRANCH`) that requires the **`Validate static site`** status check from `.github/workflows/ci.yml`.
+While `.github/workflows/deploy.yml` gates production deploys on `validate`, repository admins should also apply the **`Protect main with PR CI`** ruleset on `main` (`~DEFAULT_BRANCH`) so unvalidated pull requests are blocked before merge. The ruleset requires the **`Validate static site`** status check from `.github/workflows/ci.yml`.
 
 ### Apply via GitHub CLI (`gh api`)
 
